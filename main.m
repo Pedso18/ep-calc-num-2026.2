@@ -1,3 +1,9 @@
+%alunos da entrega:
+
+%Gustavo Coutinho Emilião Pinto 17864621
+%Júlia Arakaki Yoshimatsu 17901326
+%Pedro Paulo Lima Soares 16897028
+
 %valores base
 
 N = 5; %número de andares do prédio
@@ -7,6 +13,14 @@ k = 10; %coeficiente de elasticidade
 x0 = zeros(N, 1); %posição inicial
 v0 = zeros(N, 1); %velocidade inicial
 
+dt = 0.01; %delta t entre cada instante a ser considerado
+t_final = 10; %instante fim da simulação
+tt = 0:dt:t_final; %vetor construído a partir de ambas informações a cima
+
+a1 = 1;
+a2 = 2;
+omf = 3;
+
 %matrizes do enunciado
 
 A = criaMatrizA(N); %cria a matriz A, como descrita no enunciado
@@ -14,7 +28,9 @@ M = eye(N) * m;
 C = c * A;
 K = k * A;
 
-[D,V] = Espectral(N)
+[D,V] = Espectral(N);
+
+funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
 
 function A = criaMatrizA(N)
 A = zeros(N, N);
@@ -78,4 +94,86 @@ for k = 1:N
     vecS(k) = 4 * (sin(rad))^2;
 end
 
+end
+
+function xex = SolExata(x0,y0,a1,a2,omf,b,V,D,m,c,k,tt)
+% Retorna a solucao "exata" do problema no vetor de tempo tt
+% Entradas:
+% - x0,v0 : condicoes iniciais (vetores de pos. e vel.)
+% - omf: frequencia de forcagen externa, devida ao terremoto
+% - a1,a2 : amplitude do termo de forca externa, na forma a1.cos(omf*tt) + a2.sin(omf*tt)
+% - b: vetor de forcante
+% - V,D: decomposicao de autovalores.vetores de A
+% - m,c,k : massa, amortecimento e rigidez
+% - tt: vetor de tempo
+% Saídas:
+% - solucao: xex
+end
+
+function f = funcf(t,a1,a2,omf,b,V,D,m,c,k,y)
+    
+    %a equação é: ma + cAv + kAx = bug
+    %temos que A = V*D*V'
+    %logo: ma + cVDV'v + kVDV'x = bug
+
+    %além disso, sabemos que y = [x0, ..., xn, v0, ..., vn]
+    %queremos f = dy/dt = [v0, ..., vn, a0, ..., an]
+
+    N = length(y)/2;
+
+    x = y(1:N);
+    v = y(N+1:2*N);
+
+    fextPorMassa = -((omf^2)/m)*b*(a1*cos(omf*t) + a2*sin(omf*t));
+
+    a = (-c * (V * (D * (V' * v))) - k * (V * (D * (V' * x)))) / m + fextPorMassa;
+
+    f = [v; a];
+
+end
+
+function yy = funcEuler(y0,tt,a1,a2,omf,b,V,D,m,c,k)
+% Realiza a integracao das equacoes do sistema de EDOs de primeira ordem:
+% y'(t) = f(t,y(t))
+% com condicao inicial y0, sobre o vetor de tempo "tt"
+
+yy = zeros(length(y0),length(tt));
+yy(:,1) = y0;
+h = tt(2) - tt(1);
+for i = 2:length(tt)
+    k1 = funcf(tt(i-1), a1, a2, omf, b, V, D, m, c, k, yy(:, i-1));
+    yy(:,i) = yy(:, i-1) + h*k1;
+end
+end
+
+
+function yy = funcPontoMedio(y0,tt,a1,a2,omf,b,V,D,m,c,k)
+% Realiza a integracao das equacoes do sistema de EDOs de primeira ordem:
+% y'(t) = f(t,y(t))
+% com condicao inicial y0, sobre o vetor de tempo "tt"
+yy = zeros(length(y0),length(tt));
+yy(:,1) = y0;
+h = tt(2) - tt(1);
+for i = 2:length(tt)
+%k1 = % ...
+%k2 = % ...
+% yy(:,i) = % ...
+end
+end
+
+
+function yy = funcRK4(y0,tt,a1,a2,omf,b,V,D,m,c,k)
+% Realiza a integracao das equacoes do sistema de EDOs de primeira ordem:
+% y'(t) = f(t,y(t))
+% com condicao inicial y0, sobre o vetor de tempo "tt"
+yy = zeros(length(y0),length(tt));
+yy(:,1) = y0;
+h = tt(2) - tt(1);
+for i = 2:length(tt)
+%k1 = % ...
+%k2 = % ...
+%k3 = % ...
+%k4 = % ...
+%yy(:,i) = % ...
+end
 end
