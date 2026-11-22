@@ -30,6 +30,8 @@ K = k * A;
 
 [D,V] = Espectral(N);
 
+SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
+
 funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
 
 function A = criaMatrizA(N)
@@ -96,18 +98,37 @@ end
 
 end
 
-function xex = SolExata(x0,y0,a1,a2,omf,b,V,D,m,c,k,tt)
-% Retorna a solucao "exata" do problema no vetor de tempo tt
-% Entradas:
-% - x0,v0 : condicoes iniciais (vetores de pos. e vel.)
-% - omf: frequencia de forcagen externa, devida ao terremoto
-% - a1,a2 : amplitude do termo de forca externa, na forma a1.cos(omf*tt) + a2.sin(omf*tt)
-% - b: vetor de forcante
-% - V,D: decomposicao de autovalores.vetores de A
-% - m,c,k : massa, amortecimento e rigidez
-% - tt: vetor de tempo
-% Saídas:
-% - solucao: xex
+
+
+function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
+    % Retorna a solucao "exata" do problema no vetor de tempo tt
+    % Entradas:
+    % - x0,v0 : condicoes iniciais (vetores de pos. e vel.)
+    % - omf: frequencia de forcagen externa, devida ao terremoto
+    % - a1,a2 : amplitude do termo de forca externa, na forma a1.cos(omf*tt) + a2.sin(omf*tt)
+    % - b: vetor de forcante
+    % - V,D: decomposicao de autovalores.vetores de A
+    % - m,c,k : massa, amortecimento e rigidez
+    % - tt: vetor de tempo
+    % Saídas:
+    % - solucao: xex
+    
+    s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
+    sig = -(c*s)/2*m;
+    om = (sqrt((4*m*k*s) - ((c*s).^2)))/2*m; %aqui eu uso -delta ,  pois delta < 0
+    G = -(omf.^2)*m*eye(N) + (1i*omf*c + k)*A; %peguei da equação 18
+    X = G \ -(omf.^2)*(a1-1i*a2)*b;
+    xn1 = real(X); 
+    xn2 = -imag(X);
+    alfa = (V')*(x0 - xn1);
+    beta = (V')*(v0-omf*xn2)-sig.*alfa; %peguei da equação 21
+    xex = zeros(N,Nt); %linhas são os andares, colunas são os instantes de tempo
+    for j = 1:N 
+        t = tt(j);
+        q = alfa.*exp(sig.*t)*cos(omf.*t) + (beta./om)*exp(sig.*t)*sin(omf.*t); %função exp() = euler elevado a algo
+        xex(:,j) = V*q + xn1.*cos(omf.*t) + xn2.*sin(omft);
+    end
+
 end
 
 function f = funcf(t,a1,a2,omf,b,V,D,m,c,k,y)
