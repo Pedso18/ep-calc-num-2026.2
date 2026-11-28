@@ -4,22 +4,31 @@
 %Júlia Arakaki Yoshimatsu 17901326
 %Pedro Paulo Lima Soares 16897028
 
+
+
+% --- RESOLUÇÃO DO SISTEMA "LIVRE" --- %
+
 %valores base
 
-N = 5; %número de andares do prédio
-m = 10; %massa dos andares
-c = 10; %coeficiente de amortecimento
-k = 10; %coeficiente de elasticidade
+N = 3; %número de andares do prédio
+m = 1; %massa dos andares
+c = 0; %coeficiente de amortecimento
+k = 1; %coeficiente de elasticidade
+
 x0 = zeros(N, 1); %posição inicial
+x0(1) = 17864621 / 10;
+x0(2) = 17901326 / 10;
+x0(3) = 16897028 / 10;
+
 v0 = zeros(N, 1); %velocidade inicial
 
-dt = 0.1; %delta t entre cada instante a ser considerado
-t_final = 1; %instante fim da simulação
+dt = 0.01; %delta t entre cada instante a ser considerado
+t_final = 50; %instante fim da simulação
 tt = 0:dt:t_final; %vetor construído a partir de ambas informações a cima
 
-a1 = 1;
-a2 = 2;
-omf = 3;
+a1 = 0;
+a2 = 0;
+omf = 1;
 
 %matrizes do enunciado
 
@@ -33,11 +42,72 @@ b = diag(M);
 
 xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
 
-funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
+solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
 
+eEuler = calculaEnergia(solEuler, M, K);
+ePontoMedio = calculaEnergia(solPontoMedio, M, K);
+eRk4 = calculaEnergia(solRK4, M, K);
 
-%solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
-%solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
+%grafico das energias no caso livre
+figure('Name', 'Energia - Caso Livre', 'NumberTitle', 'off');
+plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
+yline(1, '--k', 'Exata');
+legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
+% --- RESOLUÇÃO DO SISTEMA "FORÇADO" --- %
+
+%valores base
+
+N = 3; %número de andares do prédio
+m = 1; %massa dos andares
+c = 0.1; %coeficiente de amortecimento
+k = 1; %coeficiente de elasticidade
+
+x0 = zeros(N, 1); %posição inicial
+x0(1) = 17864621 / 10;
+x0(2) = 17901326 / 10;
+x0(3) = 16897028 / 10;
+
+v0 = zeros(N, 1); %velocidade inicial
+
+dt = 0.01; %delta t entre cada instante a ser considerado
+t_final = 50; %instante fim da simulação
+tt = 0:dt:t_final; %vetor construído a partir de ambas informações a cima
+
+a1 = 1;
+a2 = 0;
+omf = 1;
+
+%matrizes do enunciado
+
+A = criaMatrizA(N); %cria a matriz A, como descrita no enunciado
+M = eye(N) * m;
+C = c * A;
+K = k * A;
+b = diag(M);
+
+[D,V] = Espectral(N);
+
+xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
+
+solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+
+eEuler = calculaEnergia(solEuler, M, K);
+ePontoMedio = calculaEnergia(solPontoMedio, M, K);
+eRk4 = calculaEnergia(solRK4, M, K);
+
+%grafico das energias no caso forçado
+figure('Name', 'Energia - Caso Forçado', 'NumberTitle', 'off');
+plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
+yline(1, '--k', 'Exata');
+legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
 
 
 function A = criaMatrizA(N)
@@ -71,12 +141,10 @@ V = ones(N, N); % matriz com os vetores v em coluna
 autoValores = calculoAutoValores(N);
 
 for v = 1:N
-    % V(2, v) = -(2 - autoValores(1)); % assim é como está no documento
-    V(2, v) = (2 - autoValores(v)); % assim é como o gemini afirma ser certo
-    norma = 1 + (V(2, v))^2; % já levando em conta o 1 da primeira linha;
+    V(2, v) = (2 - autoValores(v));
+    norma = 1 + (V(2, v))^2;
     for i = 3:N
-        % V(i, v) = (2 - autoValores(i-1))*V(i-1, v) - V(i-2, v); % assim como está no documento
-        V(i, v) = (2 - autoValores(v))*V(i-1, v) - V(i-2, v); % assim é como o gemini afirma estar certo
+        V(i, v) = (2 - autoValores(v))*V(i-1, v) - V(i-2, v);
         norma = norma + (V(i, v))^2;
     end
     for i = 1:N
@@ -119,8 +187,6 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     % Saídas:
     % - solucao: xex
 
-
-    
     s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
     N = length(x0); %pegando o len do x0, temos número de andares(número de autovalores)
     Nt = length(tt);
@@ -209,5 +275,18 @@ for i = 2:length(tt)
     k4 = funcf(tt(i-1) + h, a1, a2, omf, b, V, D, m, c, k, yy(:, i-1) + h*k3);
 
     yy(:,i) = yy(:,i-1) + h/6*(k1 + 2*k2 + 2*k3 + k4);
+end
+end
+
+function E = calculaEnergia(yy, M, K)
+
+N = size(yy, 1) / 2; % numero de linhas de yy
+Nt = size(yy, 2); % numero de colunas de yy
+E = zeros(1, Nt); %% array que irá guardar a quantidade de energia mec em cada instante
+
+for j = 1:Nt
+    x = yy(1:N, j);
+    v = yy(N+1:2*N, j);
+    E(j) = 0.5 * (v' * M * v) + 0.5 * (x' * K * x); % primeiro a energia cinética e depois a elástica
 end
 end
