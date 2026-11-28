@@ -27,10 +27,11 @@ A = criaMatrizA(N); %cria a matriz A, como descrita no enunciado
 M = eye(N) * m;
 C = c * A;
 K = k * A;
+b = diag(M);
 
 [D,V] = Espectral(N);
 
-SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
+xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
 
 funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
 
@@ -114,19 +115,22 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     % - solucao: xex
     
     s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
-    sig = -(c*s)/2*m;
-    om = (sqrt((4*m*k*s) - ((c*s).^2)))/2*m; %aqui eu uso -delta ,  pois delta < 0
+    N = length(s); %pegando o len do s, temos número de andares(número de autovalores)
+    Nt = length(tt);
+    sig = -(c*s)/(2*m);
+    om = (sqrt((4*m*k*s) - ((c*s).^2)))/(2*m); %aqui eu uso -delta ,  pois delta < 0
+    A = criaMatrizA(N);
     G = -(omf.^2)*m*eye(N) + (1i*omf*c + k)*A; %peguei da equação 18
-    X = G \ -(omf.^2)*(a1-1i*a2)*b;
+    X = G \ (-(omf.^2)*(a1-1i*a2)*b);
     xn1 = real(X); 
     xn2 = -imag(X);
     alfa = (V')*(x0 - xn1);
     beta = (V')*(v0-omf*xn2)-sig.*alfa; %peguei da equação 21
     xex = zeros(N,Nt); %linhas são os andares, colunas são os instantes de tempo
-    for j = 1:N 
+    for j = 1:Nt 
         t = tt(j);
-        q = alfa.*exp(sig.*t)*cos(omf.*t) + (beta./om)*exp(sig.*t)*sin(omf.*t); %função exp() = euler elevado a algo
-        xex(:,j) = V*q + xn1.*cos(omf.*t) + xn2.*sin(omft);
+        q = alfa.*exp(sig*t).*cos(om*t) + (beta./om).*exp(sig*t).*sin(om*t); %função exp() = euler elevado a algo
+        xex(:,j) = V*q + xn1.*cos(omf.*t) + xn2.*sin(omf.*t);
     end
 
 end
