@@ -27,7 +27,10 @@ A = criaMatrizA(N); %cria a matriz A, como descrita no enunciado
 M = eye(N) * m;
 C = c * A;
 K = k * A;
+<<<<<<< HEAD
 b = diag(M);
+=======
+>>>>>>> 90e28d75e6d2dda91633080883f1ec821fa4a592
 
 [D,V] = Espectral(N);
 
@@ -114,6 +117,7 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     % Saídas:
     % - solucao: xex
     
+<<<<<<< HEAD
 
     s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
     N = length(s); %pegando o len do s, temos número de andares(número de autovalores)
@@ -122,15 +126,29 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     om = (sqrt((4*m*k*s) - ((c*s).^2)))/2*m; %aqui eu uso -delta ,  pois delta < 0
     G = -(omf.^2)*m*eye(N) + (1i*omf*c + k)*A; %peguei da equação 18
     X = G \ (-(omf.^2)*(a1-1i*a2)*b);
+=======
+    s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
+    sig = -(c*s)/2*m;
+    om = (sqrt((4*m*k*s) - ((c*s).^2)))/2*m; %aqui eu uso -delta ,  pois delta < 0
+    G = -(omf.^2)*m*eye(N) + (1i*omf*c + k)*A; %peguei da equação 18
+    X = G \ -(omf.^2)*(a1-1i*a2)*b;
+>>>>>>> 90e28d75e6d2dda91633080883f1ec821fa4a592
     xn1 = real(X); 
     xn2 = -imag(X);
     alfa = (V')*(x0 - xn1);
     beta = (V')*(v0-omf*xn2)-sig.*alfa; %peguei da equação 21
     xex = zeros(N,Nt); %linhas são os andares, colunas são os instantes de tempo
+<<<<<<< HEAD
     for j = 1:Nt 
         t = tt(j);
         q = alfa.*exp(sig.*t)*cos(om.*t) + (beta./om)*exp(sig.*t)*sin(om.*t); %função exp() = euler elevado a algo
         xex(:,j) = V*q + xn1.*cos(omf.*t) + xn2.*sin(omf.*t);
+=======
+    for j = 1:N 
+        t = tt(j);
+        q = alfa.*exp(sig.*t)*cos(omf.*t) + (beta./om)*exp(sig.*t)*sin(omf.*t); %função exp() = euler elevado a algo
+        xex(:,j) = V*q + xn1.*cos(omf.*t) + xn2.*sin(omft);
+>>>>>>> 90e28d75e6d2dda91633080883f1ec821fa4a592
     end
 
 end
@@ -195,10 +213,18 @@ yy = zeros(length(y0),length(tt));
 yy(:,1) = y0;
 h = tt(2) - tt(1);
 for i = 2:length(tt)
+<<<<<<< HEAD
 %k1 = % ...
 %k2 = % ...
 %k3 = % ...
 %k4 = % ...
 %yy(:,i) = % ...
+=======
+    k1 = funcf(tt(i-1), a1, a2, omf, b, V, D, m, c, k, yy(:, i-1))
+    k2 = % ...
+    k3 = % ...
+    k4 = % ...
+    yy(:,i) = % ...
+>>>>>>> 90e28d75e6d2dda91633080883f1ec821fa4a592
 end
 end
