@@ -4,8 +4,6 @@
 %Júlia Arakaki Yoshimatsu 17901326
 %Pedro Paulo Lima Soares 16897028
 
-
-
 % --- RESOLUÇÃO DO SISTEMA "LIVRE" --- %
 
 %valores base
@@ -49,6 +47,12 @@ solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
 eEuler = calculaEnergia(solEuler, M, K);
 ePontoMedio = calculaEnergia(solPontoMedio, M, K);
 eRk4 = calculaEnergia(solRK4, M, K);
+
+%grafico das posições no caso livre
+figure('Name', 'Posição - Caso Livre', 'NumberTitle', 'off');
+plot(tt, xex, tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
 %grafico das energias no caso livre
 figure('Name', 'Energia - Caso Livre', 'NumberTitle', 'off');
@@ -101,14 +105,18 @@ eEuler = calculaEnergia(solEuler, M, K);
 ePontoMedio = calculaEnergia(solPontoMedio, M, K);
 eRk4 = calculaEnergia(solRK4, M, K);
 
+%grafico das posições no caso forçado
+figure('Name', 'Posição - Caso Forçado', 'NumberTitle', 'off');
+plot(tt, xex, tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
 %grafico das energias no caso forçado
 figure('Name', 'Energia - Caso Forçado', 'NumberTitle', 'off');
 plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
 yline(1, '--k', 'Exata');
 legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
-
-
 
 function A = criaMatrizA(N)
 A = zeros(N, N);
