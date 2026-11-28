@@ -187,9 +187,9 @@ yy = zeros(length(y0),length(tt));
 yy(:,1) = y0;
 h = tt(2) - tt(1);
 for i = 2:length(tt)
-%k1 = % ...
-%k2 = % ...
-% yy(:,i) = % ...
+    k1 = funcf(tt(i-1), a1, a2, omf, b, V, D, m, c, k, yy(:, i-1));
+    k2 = funcf(tt(i-1) + h/2,a1,a2,omf,b,V,D,m,c,k, yy(:,i-1) + h/2*k1);
+    yy(:,i) = yy(:,i-1) + h*k2;
 end
 end
 
