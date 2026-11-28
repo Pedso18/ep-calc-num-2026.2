@@ -114,8 +114,7 @@ xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 %grafico das energias no caso forçado
 figure('Name', 'Energia - Caso Forçado', 'NumberTitle', 'off');
 plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
-yline(1, '--k', 'Exata');
-legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
+legend('Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
 function A = criaMatrizA(N)
