@@ -38,7 +38,7 @@ b = diag(M);
 
 [D,V] = Espectral(N);
 
-xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
+solExata = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
 
 solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
 solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
@@ -50,7 +50,7 @@ eRk4 = calculaEnergia(solRK4, M, K);
 
 %grafico das posições no caso livre
 figure('Name', 'Posição - Caso Livre', 'NumberTitle', 'off');
-plot(tt, xex, tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+plot(tt, solExata, tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
 legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 

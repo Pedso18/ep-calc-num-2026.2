@@ -10,7 +10,7 @@
 
 %valores base
 
-N = 3; %número de andares do prédio
+N = 3; %número de andares do prédio pois são 
 m = 1; %massa dos andares
 c = 0; %coeficiente de amortecimento
 k = 1; %coeficiente de elasticidade
@@ -51,13 +51,8 @@ ePontoMedio = calculaEnergia(solPontoMedio, M, K);
 eRk4 = calculaEnergia(solRK4, M, K);
 
 %grafico das energias no caso livre
+figure('Name', 'Energia - Caso Livre', 'NumberTitle', 'off');
 plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
-yline(1, '--k', 'Exata');
-legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
-xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
-
-%grafico da posição do primeiro andar no caso livre
-plot(tt, solEuler(1, ), tt, ePontoMedio, tt, eRk4);
 yline(1, '--k', 'Exata');
 legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
@@ -97,9 +92,21 @@ b = diag(M);
 [D,V] = Espectral(N);
 
 xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
-funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+
 solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
 solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+
+eEuler = calculaEnergia(solEuler, M, K);
+ePontoMedio = calculaEnergia(solPontoMedio, M, K);
+eRk4 = calculaEnergia(solRK4, M, K);
+
+%grafico das energias no caso forçado
+figure('Name', 'Energia - Caso Forçado', 'NumberTitle', 'off');
+plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
+yline(1, '--k', 'Exata');
+legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
 
 
@@ -134,12 +141,10 @@ V = ones(N, N); % matriz com os vetores v em coluna
 autoValores = calculoAutoValores(N);
 
 for v = 1:N
-    % V(2, v) = -(2 - autoValores(1)); % assim é como está no documento
-    V(2, v) = (2 - autoValores(v)); % assim é como o gemini afirma ser certo
-    norma = 1 + (V(2, v))^2; % já levando em conta o 1 da primeira linha;
+    V(2, v) = (2 - autoValores(v));
+    norma = 1 + (V(2, v))^2;
     for i = 3:N
-        % V(i, v) = (2 - autoValores(i-1))*V(i-1, v) - V(i-2, v); % assim como está no documento
-        V(i, v) = (2 - autoValores(v))*V(i-1, v) - V(i-2, v); % assim é como o gemini afirma estar certo
+        V(i, v) = (2 - autoValores(v))*V(i-1, v) - V(i-2, v);
         norma = norma + (V(i, v))^2;
     end
     for i = 1:N
@@ -182,8 +187,6 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     % Saídas:
     % - solucao: xex
 
-
-    
     s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
     N = length(x0); %pegando o len do x0, temos número de andares(número de autovalores)
     Nt = length(tt);
