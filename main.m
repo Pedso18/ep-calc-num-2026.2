@@ -13,8 +13,8 @@ k = 10; %coeficiente de elasticidade
 x0 = zeros(N, 1); %posição inicial
 v0 = zeros(N, 1); %velocidade inicial
 
-dt = 0.01; %delta t entre cada instante a ser considerado
-t_final = 10; %instante fim da simulação
+dt = 0.1; %delta t entre cada instante a ser considerado
+t_final = 1; %instante fim da simulação
 tt = 0:dt:t_final; %vetor construído a partir de ambas informações a cima
 
 a1 = 1;
@@ -27,12 +27,13 @@ A = criaMatrizA(N); %cria a matriz A, como descrita no enunciado
 M = eye(N) * m;
 C = c * A;
 K = k * A;
+b = diag(M);
 
 [D,V] = Espectral(N);
 
-SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
-
-funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
+solExata = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
+%solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
+%solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k)
 
 function A = criaMatrizA(N)
 A = zeros(N, N);
@@ -112,21 +113,25 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     % - tt: vetor de tempo
     % Saídas:
     % - solucao: xex
+
+    N = length(x0);
+    Nt = length(tt);
+    A = V*D*V';
     
     s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
     sig = -(c*s)/2*m;
     om = (sqrt((4*m*k*s) - ((c*s).^2)))/2*m; %aqui eu uso -delta ,  pois delta < 0
     G = -(omf.^2)*m*eye(N) + (1i*omf*c + k)*A; %peguei da equação 18
-    X = G \ -(omf.^2)*(a1-1i*a2)*b;
+    X = G \ (-(omf.^2)*(a1-1i*a2)/2*b);
     xn1 = real(X); 
     xn2 = -imag(X);
     alfa = (V')*(x0 - xn1);
     beta = (V')*(v0-omf*xn2)-sig.*alfa; %peguei da equação 21
     xex = zeros(N,Nt); %linhas são os andares, colunas são os instantes de tempo
-    for j = 1:N 
+    for j = 1:Nt 
         t = tt(j);
-        q = alfa.*exp(sig.*t)*cos(omf.*t) + (beta./om)*exp(sig.*t)*sin(omf.*t); %função exp() = euler elevado a algo
-        xex(:,j) = V*q + xn1.*cos(omf.*t) + xn2.*sin(omft);
+        q = alfa .* exp(sig * t) .* cos(om .* t) + (beta ./ om) .* exp(sig * t) .* sin(om .* t); % função exp = euler elevado a algo
+        xex(:,j) = V*q + xn1.*cos(omf.*t) + xn2.*sin(omf.*t);
     end
 
 end
@@ -191,10 +196,12 @@ yy = zeros(length(y0),length(tt));
 yy(:,1) = y0;
 h = tt(2) - tt(1);
 for i = 2:length(tt)
-%k1 = % ...
-%k2 = % ...
-%k3 = % ...
-%k4 = % ...
-%yy(:,i) = % ...
+
+    k1 = funcf(tt(i-1), a1, a2, omf, b, V, D, m, c, k, yy(:, i-1));
+    k2 = funcf(tt(i-1) + h/2, a1, a2, omf, b, V, D, m, c, k, yy(:, i-1) + h/2*k1);
+    k3 = funcf(tt(i-1) + h/2, a1, a2, omf, b, V, D, m, c, k, yy(:, i-1) + h/2*k2);
+    k4 = funcf(tt(i-1) + h, a1, a2, omf, b, V, D, m, c, k, yy(:, i-1) + h*k3);
+
+    yy(:,i) = yy(:,i-1) + h/6*(k1 + 2*k2 + 2*k3 + k4);
 end
 end
