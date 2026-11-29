@@ -45,11 +45,32 @@ b = diag(M);
 
 [D,V] = Espectral(N);
 
+s = diag(D); 
+
+%lembrar: delta_i = -4s_i quando c = 0, k = m = 1
+%já que s_i > 0 delta_i < 0 sempre
+%então, sigma_i = 0 e omega_i = sqrt(s_i) isso sai da fórmula do lamda
+%assim, é conveniente para animação utilizar x0 = v_i e v0 = 0
+%com o intuito de ter alfa_i = 1 e beta_i = 0
+%de modo que x_hi = v_icos(omega_i*t)
+%portanto, a seguir está a animação dos N modos naturais de vibração no
+%caso em que c = 0 e k = m = 1
+
+%descomentar a seguir se estiver demorando demais para animar os modos
+tt = 0:dt:10;
+
+for i = 1:N    
+    Xmodo = V(:,i) * cos(sqrt(s(i)) * tt);   % coluna x linha = matriz N x Nt    
+    animacao(Xmodo, tt, 1, 0, 0, sprintf('Modo %d', i)); 
+end
+
+tt = 0:dt:t_final;
+
 xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
 
-solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
-solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
-solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solEuler = funcEuler([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
+solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
+solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
 
 eEuler = calculaEnergia(solEuler, M, K);
 ePontoMedio = calculaEnergia(solPontoMedio, M, K);
@@ -59,7 +80,7 @@ eRk4 = calculaEnergia(solRK4, M, K);
 figure('Name', 'Posição - Caso Livre', 'NumberTitle', 'off');
 plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
 legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
-xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+xlabel('Tempo (s)'); ylabel('X Primeiro Andar');
 
 %grafico das energias no caso livre
 figure('Name', 'Energia - Caso Livre', 'NumberTitle', 'off');
@@ -94,9 +115,9 @@ xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
 
 solRk4Livre = solRK4; %salva para fazer a animação dos dois casos
 
-solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
-solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
-solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solEuler = funcEuler([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
+solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
+solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
 
 eEuler = calculaEnergia(solEuler, M, K);
 ePontoMedio = calculaEnergia(solPontoMedio, M, K);
@@ -106,7 +127,7 @@ eRk4 = calculaEnergia(solRK4, M, K);
 figure('Name', 'Posição - Caso Forçado', 'NumberTitle', 'off');
 plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
 legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
-xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+xlabel('Tempo (s)'); ylabel('X Primeiro Andar');
 
 %grafico das energias no caso forçado
 figure('Name', 'Energia - Caso Forçado', 'NumberTitle', 'off');
@@ -260,6 +281,7 @@ function yy = funcPontoMedio(y0,tt,a1,a2,omf,b,V,D,m,c,k)
 yy = zeros(length(y0),length(tt));
 yy(:,1) = y0;
 h = tt(2) - tt(1);
+
 for i = 2:length(tt)
     k1 = funcf(tt(i-1), a1, a2, omf, b, V, D, m, c, k, yy(:, i-1));
     k2 = funcf(tt(i-1) + h/2,a1,a2,omf,b,V,D,m,c,k, yy(:,i-1) + h/2*k1);
@@ -333,7 +355,7 @@ for j = 1:Nt
     title(sprintf('Tempo: %.2f s', tt(j))); %atualiza o título do gráfico
 
     drawnow; %redesenha
-    %pause(dt); %um delay (descomentar apenas se estiver rapido demais)
+    % pause(dt); %um delay (descomentar apenas se estiver rapido demais)
 end
 
 end
