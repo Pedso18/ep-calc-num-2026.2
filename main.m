@@ -57,13 +57,11 @@ s = diag(D);
 %caso em que c = 0 e k = m = 1
 
 %descomentar a seguir se estiver demorando demais para animar os modos
-%tt = 0:dt:10;
-
+tt = 0:dt:10;
 for i = 1:N    
     Xmodo = V(:,i) * cos(sqrt(s(i)) * tt);   % coluna x linha = matriz N x Nt    
     animacao(Xmodo, tt, 1, 0, 0, sprintf('Modo %d', i)); 
 end
-
 tt = 0:dt:t_final;
 
 solExata = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
@@ -136,7 +134,7 @@ legend('Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
 %descomentar se quiser animar o caso livre também
-%animacao(solRk4Livre(1:N, :), tt, omf, a1, a2, "Animação Caso Livre");
+%animacao(solRk4Livre(1:N, :), tt, omf, 0, 0, "Animação Caso Livre");
 
 animacao(solRK4(1:N, :), tt, omf, a1, a2, "Animação Caso Forçado");
 
