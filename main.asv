@@ -4,13 +4,11 @@
 %Júlia Arakaki Yoshimatsu 17901326
 %Pedro Paulo Lima Soares 16897028
 
-
-
 % --- RESOLUÇÃO DO SISTEMA "LIVRE" --- %
 
 %valores base
 
-N = 3; %número de andares do prédio
+N = 24; %número de andares do prédio
 m = 1; %massa dos andares
 c = 0; %coeficiente de amortecimento
 k = 1; %coeficiente de elasticidade
@@ -50,14 +48,15 @@ eEuler = calculaEnergia(solEuler, M, K);
 ePontoMedio = calculaEnergia(solPontoMedio, M, K);
 eRk4 = calculaEnergia(solRK4, M, K);
 
-%grafico das energias no caso livre
-plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
-yline(1, '--k', 'Exata');
-legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
+%grafico das posições no caso livre
+figure('Name', 'Posição - Caso Livre', 'NumberTitle', 'off');
+plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
-%grafico da posição do primeiro andar no caso livre
-plot(tt, solEuler(1, ), tt, ePontoMedio, tt, eRk4);
+%grafico das energias no caso livre
+figure('Name', 'Energia - Caso Livre', 'NumberTitle', 'off');
+plot(tt, eEuler/eRk4(1), tt, ePontoMedio/eRk4(1), tt, eRk4/eRk4(1));
 yline(1, '--k', 'Exata');
 legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
@@ -66,42 +65,53 @@ xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
 %valores base
 
-N = 3; %número de andares do prédio
-m = 1; %massa dos andares
+%unico valor que altera aqui é o c
 c = 0.1; %coeficiente de amortecimento
-k = 1; %coeficiente de elasticidade
 
-x0 = zeros(N, 1); %posição inicial
-x0(1) = 17864621 / 10;
-x0(2) = 17901326 / 10;
-x0(3) = 16897028 / 10;
+%posicao inicial já foi setada antes
 
 v0 = zeros(N, 1); %velocidade inicial
 
-dt = 0.01; %delta t entre cada instante a ser considerado
-t_final = 50; %instante fim da simulação
-tt = 0:dt:t_final; %vetor construído a partir de ambas informações a cima
+%informações do tempo já setadas antes
 
+%setamos o a1 e a2 corretamente
 a1 = 1;
 a2 = 0;
 omf = 1;
 
-%matrizes do enunciado
-
-A = criaMatrizA(N); %cria a matriz A, como descrita no enunciado
-M = eye(N) * m;
-C = c * A;
-K = k * A;
-b = diag(M);
+%unica matriz alterada é a b
+b = zeros(N, 1);
+b(1) = 1;
 
 [D,V] = Espectral(N);
 
 xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
-funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+
+solRk4Livre = solRK4; %salva para fazer a animação dos dois casos
+
 solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
 solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
 
+eEuler = calculaEnergia(solEuler, M, K);
+ePontoMedio = calculaEnergia(solPontoMedio, M, K);
+eRk4 = calculaEnergia(solRK4, M, K);
 
+%grafico das posições no caso forçado
+figure('Name', 'Posição - Caso Forçado', 'NumberTitle', 'off');
+plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
+%grafico das energias no caso forçado
+figure('Name', 'Energia - Caso Forçado', 'NumberTitle', 'off');
+plot(tt, eEuler/eRk4(1), tt, ePontoMedio/eRk4(1), tt, eRk4/eRk4(1));
+legend('Euler', 'Ponto Médio', 'RK4');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
+%animacao(solRk4Livre(1:N, :), tt, omf, a1, a2, "Animação Caso Livre"); %
+%descomentar se quiser animar o caso livre também (acho mais chato)
+animacao(solRK4(1:N, :), tt, omf, a1, a2, "Animação Caso Forçado");
 
 function A = criaMatrizA(N)
 A = zeros(N, N);
@@ -134,12 +144,10 @@ V = ones(N, N); % matriz com os vetores v em coluna
 autoValores = calculoAutoValores(N);
 
 for v = 1:N
-    % V(2, v) = -(2 - autoValores(1)); % assim é como está no documento
-    V(2, v) = (2 - autoValores(v)); % assim é como o gemini afirma ser certo
-    norma = 1 + (V(2, v))^2; % já levando em conta o 1 da primeira linha;
+    V(2, v) = (2 - autoValores(v));
+    norma = 1 + (V(2, v))^2;
     for i = 3:N
-        % V(i, v) = (2 - autoValores(i-1))*V(i-1, v) - V(i-2, v); % assim como está no documento
-        V(i, v) = (2 - autoValores(v))*V(i-1, v) - V(i-2, v); % assim é como o gemini afirma estar certo
+        V(i, v) = (2 - autoValores(v))*V(i-1, v) - V(i-2, v);
         norma = norma + (V(i, v))^2;
     end
     for i = 1:N
@@ -182,8 +190,6 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     % Saídas:
     % - solucao: xex
 
-
-    
     s = diag(D); %pego a diagonal da matriz D, pois quero ela em vetor
     N = length(x0); %pegando o len do x0, temos número de andares(número de autovalores)
     Nt = length(tt);
@@ -286,4 +292,43 @@ for j = 1:Nt
     v = yy(N+1:2*N, j);
     E(j) = 0.5 * (v' * M * v) + 0.5 * (x' * K * x); % primeiro a energia cinética e depois a elástica
 end
+end
+
+function animacao(X, tt, omf, a1, a2, titulo)
+
+Nt = length(tt);
+N = length(X(:, 1));
+
+ug = a1 * cos(omf * tt) + a2 * sin(omf * tt); %posição do solo
+infoX = [ug; X + ug];  %a primeira linha é apenas o solo, já a partir da segunda é os andares, que devem acompanhar também o deslocamento do solo
+alturas = 0:N; %aqui, a altura de cada andar, que corresponde simplesemente do solo 0 até o andar N na altura N
+
+%inicia a figura e os eixos
+figure('Name', titulo, 'NumberTitle', 'off');
+plotGrafico = plot(infoX(:, 1), alturas, '-o', 'LineWidth', 2, 'MarkerSize', 8, 'MarkerFaceColor', 'b');
+grid on;
+xlabel('Deslocamento Horizontal (m)');
+ylabel('Andar');
+
+%para facilitar a visualização, aqui conseguimos normalizar os gráficos,
+%depois de uma analise do valor maximo que exibira nos eixos
+
+maxX = max(abs(infoX(:))) * 1.2; % *1.2 dá uma margem para o gráfico
+
+xlim([-maxX, maxX]);
+ylim([-0.5, N + 0.5]); %também dá uma margem bonita
+
+dt = tt(2) - tt(1);
+
+for j = 1:Nt
+
+    plotGrafico.XData = infoX(:, j); %atualiza o valor que deve ser plotado em x
+    %isso é mais eficiente que chamar plot toda vez.
+
+    title(sprintf('Tempo: %.2f s', tt(j))); %atualiza o título do gráfico
+
+    drawnow; %redesenha
+    %pause(dt); %um delay (descomentar apenas se estiver rapido demais)
+end
+
 end
