@@ -8,15 +8,22 @@
 
 %valores base
 
-N = 3; %número de andares do prédio
+N = 8; %número de andares do prédio
 m = 1; %massa dos andares
 c = 0; %coeficiente de amortecimento
 k = 1; %coeficiente de elasticidade
 
+%nusp = 178646211790132616897028;
+%nusp = 17864621; %gustavo
+nusp = 17901326; %júlia
+%nusp = 16897028; %pedro
+
 x0 = zeros(N, 1); %posição inicial
-x0(1) = 17864621 / 10;
-x0(2) = 17901326 / 10;
-x0(3) = 16897028 / 10;
+
+for i = 1:N
+    x0(N-i+1) = (rem(nusp,10))/10; %o indice n-i+1 garante que seja o nusp na ordem certa
+    nusp = floor(nusp / 10);
+end
 
 v0 = zeros(N, 1); %velocidade inicial
 
@@ -25,63 +32,6 @@ t_final = 50; %instante fim da simulação
 tt = 0:dt:t_final; %vetor construído a partir de ambas informações a cima
 
 a1 = 0;
-a2 = 0;
-omf = 1;
-
-%matrizes do enunciado
-
-A = criaMatrizA(N); %cria a matriz A, como descrita no enunciado
-M = eye(N) * m;
-C = c * A;
-K = k * A;
-b = diag(M);
-
-[D,V] = Espectral(N);
-
-solExata = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
-
-solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
-solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
-solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
-
-eEuler = calculaEnergia(solEuler, M, K);
-ePontoMedio = calculaEnergia(solPontoMedio, M, K);
-eRk4 = calculaEnergia(solRK4, M, K);
-
-%grafico das posições no caso livre
-figure('Name', 'Posição - Caso Livre', 'NumberTitle', 'off');
-plot(tt, solExata, tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
-legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
-xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
-
-%grafico das energias no caso livre
-figure('Name', 'Energia - Caso Livre', 'NumberTitle', 'off');
-plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
-yline(1, '--k', 'Exata');
-legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
-xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
-
-% --- RESOLUÇÃO DO SISTEMA "FORÇADO" --- %
-
-%valores base
-
-N = 3; %número de andares do prédio
-m = 1; %massa dos andares
-c = 0.1; %coeficiente de amortecimento
-k = 1; %coeficiente de elasticidade
-
-x0 = zeros(N, 1); %posição inicial
-x0(1) = 17864621 / 10;
-x0(2) = 17901326 / 10;
-x0(3) = 16897028 / 10;
-
-v0 = zeros(N, 1); %velocidade inicial
-
-dt = 0.01; %delta t entre cada instante a ser considerado
-t_final = 50; %instante fim da simulação
-tt = 0:dt:t_final; %vetor construído a partir de ambas informações a cima
-
-a1 = 1;
 a2 = 0;
 omf = 1;
 
@@ -105,17 +55,68 @@ eEuler = calculaEnergia(solEuler, M, K);
 ePontoMedio = calculaEnergia(solPontoMedio, M, K);
 eRk4 = calculaEnergia(solRK4, M, K);
 
+%grafico das posições no caso livre
+figure('Name', 'Posição - Caso Livre', 'NumberTitle', 'off');
+plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
+%grafico das energias no caso livre
+figure('Name', 'Energia - Caso Livre', 'NumberTitle', 'off');
+plot(tt, eEuler/eRk4(1), tt, ePontoMedio/eRk4(1), tt, eRk4/eRk4(1));
+yline(1, '--k', 'Exata');
+legend('Euler', 'Ponto Médio', 'RK4', 'Conservação Exata');
+xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
+% --- RESOLUÇÃO DO SISTEMA "FORÇADO" --- %
+
+%valores base
+
+%unico valor que altera aqui é o c
+c = 0.1; %coeficiente de amortecimento
+
+%posicao e velocidade inicial já foi setada antes
+
+%informações do tempo já setadas antes
+
+%setamos o a1 e a2 corretamente
+a1 = 1;
+a2 = 0;
+omf = 1;
+
+%unica matriz alterada é a b
+b = zeros(N, 1);
+b(1) = 1;
+
+[D,V] = Espectral(N);
+
+xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
+
+solRk4Livre = solRK4; %salva para fazer a animação dos dois casos
+
+solEuler = funcEuler([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+solRK4 = funcRK4([x0; v0],tt,a1,a2,omf,diag(M),V,D,m,c,k);
+
+eEuler = calculaEnergia(solEuler, M, K);
+ePontoMedio = calculaEnergia(solPontoMedio, M, K);
+eRk4 = calculaEnergia(solRK4, M, K);
+
 %grafico das posições no caso forçado
 figure('Name', 'Posição - Caso Forçado', 'NumberTitle', 'off');
-plot(tt, xex, tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
 legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
 %grafico das energias no caso forçado
 figure('Name', 'Energia - Caso Forçado', 'NumberTitle', 'off');
-plot(tt, eEuler, tt, ePontoMedio, tt, eRk4);
+plot(tt, eEuler/eRk4(1), tt, ePontoMedio/eRk4(1), tt, eRk4/eRk4(1));
 legend('Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
+
+%animacao(solRk4Livre(1:N, :), tt, omf, a1, a2, "Animação Caso Livre"); %
+%descomentar se quiser animar o caso livre também (acho mais chato)
+animacao(solRK4(1:N, :), tt, omf, a1, a2, "Animação Caso Forçado");
 
 function A = criaMatrizA(N)
 A = zeros(N, N);
@@ -296,4 +297,43 @@ for j = 1:Nt
     v = yy(N+1:2*N, j);
     E(j) = 0.5 * (v' * M * v) + 0.5 * (x' * K * x); % primeiro a energia cinética e depois a elástica
 end
+end
+
+function animacao(X, tt, omf, a1, a2, titulo)
+
+Nt = length(tt);
+N = length(X(:, 1));
+
+ug = a1 * cos(omf * tt) + a2 * sin(omf * tt); %posição do solo
+infoX = [ug; X + ug];  %a primeira linha é apenas o solo, já a partir da segunda é os andares, que devem acompanhar também o deslocamento do solo
+alturas = 0:N; %aqui, a altura de cada andar, que corresponde simplesemente do solo 0 até o andar N na altura N
+
+%inicia a figura e os eixos
+figure('Name', titulo, 'NumberTitle', 'off');
+plotGrafico = plot(infoX(:, 1), alturas, '-o', 'LineWidth', 2, 'MarkerSize', 8, 'MarkerFaceColor', 'b');
+grid on;
+xlabel('Deslocamento Horizontal (m)');
+ylabel('Andar');
+
+%para facilitar a visualização, aqui conseguimos normalizar os gráficos,
+%depois de uma analise do valor maximo que exibira nos eixos
+
+maxX = max(abs(infoX(:))) * 1.2; % *1.2 dá uma margem para o gráfico
+
+xlim([-maxX, maxX]);
+ylim([-0.5, N + 0.5]); %também dá uma margem bonita
+
+dt = tt(2) - tt(1);
+
+for j = 1:Nt
+
+    plotGrafico.XData = infoX(:, j); %atualiza o valor que deve ser plotado em x
+    %isso é mais eficiente que chamar plot toda vez.
+
+    title(sprintf('Tempo: %.2f s', tt(j))); %atualiza o título do gráfico
+
+    drawnow; %redesenha
+    %pause(dt); %um delay (descomentar apenas se estiver rapido demais)
+end
+
 end
