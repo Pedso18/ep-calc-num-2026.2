@@ -57,7 +57,7 @@ s = diag(D);
 %caso em que c = 0 e k = m = 1
 
 %descomentar a seguir se estiver demorando demais para animar os modos
-tt = 0:dt:10;
+%tt = 0:dt:10;
 
 for i = 1:N    
     Xmodo = V(:,i) * cos(sqrt(s(i)) * tt);   % coluna x linha = matriz N x Nt    
@@ -66,7 +66,7 @@ end
 
 tt = 0:dt:t_final;
 
-xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
+solExata = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
 
 solEuler = funcEuler([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
 solPontoMedio = funcPontoMedio([x0; v0],tt,a1,a2,omf,b,V,D,m,c,k);
@@ -78,7 +78,7 @@ eRk4 = calculaEnergia(solRK4, M, K);
 
 %grafico das posições no caso livre
 figure('Name', 'Posição - Caso Livre', 'NumberTitle', 'off');
-plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+plot(tt, solExata(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
 legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('X Primeiro Andar');
 
@@ -111,7 +111,7 @@ b(1) = 1;
 
 [D,V] = Espectral(N);
 
-xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
+solExata = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt);
 
 solRk4Livre = solRK4; %salva para fazer a animação dos dois casos
 
@@ -125,7 +125,7 @@ eRk4 = calculaEnergia(solRK4, M, K);
 
 %grafico das posições no caso forçado
 figure('Name', 'Posição - Caso Forçado', 'NumberTitle', 'off');
-plot(tt, xex(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
+plot(tt, solExata(1, :), tt, solEuler(1, :), tt, solPontoMedio(1, :), tt, solRK4(1, :));
 legend('Exato', 'Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('X Primeiro Andar');
 
@@ -135,8 +135,9 @@ plot(tt, eEuler/eRk4(1), tt, ePontoMedio/eRk4(1), tt, eRk4/eRk4(1));
 legend('Euler', 'Ponto Médio', 'RK4');
 xlabel('Tempo (s)'); ylabel('E(t) / E(0)');
 
-%animacao(solRk4Livre(1:N, :), tt, omf, a1, a2, "Animação Caso Livre"); %
-%descomentar se quiser animar o caso livre também (acho mais chato)
+%descomentar se quiser animar o caso livre também
+%animacao(solRk4Livre(1:N, :), tt, omf, a1, a2, "Animação Caso Livre");
+
 animacao(solRK4(1:N, :), tt, omf, a1, a2, "Animação Caso Forçado");
 
 function A = criaMatrizA(N)
@@ -201,8 +202,6 @@ end
 
 end
 
-
-
 function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     % Retorna a solucao "exata" do problema no vetor de tempo tt
     % Entradas:
@@ -221,7 +220,7 @@ function xex = SolExata(x0,v0,a1,a2,omf,b,V,D,m,c,k,tt)
     Nt = length(tt);
     sig = -(c*s)/(2*m);
     om = (sqrt((4*m*k*s) - ((c*s).^2)))/(2*m); %aqui eu uso -delta ,  pois delta < 0
-    A = criaMatrizA(N);
+    A = V * D * V';
     G = -(omf.^2)*m*eye(N) + (1i*omf*c + k)*A; %peguei da equação 18
     X = G \ (-(omf.^2)*(a1-1i*a2)*b);
     xn1 = real(X); 
